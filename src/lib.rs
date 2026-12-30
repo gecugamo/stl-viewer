@@ -1,5 +1,5 @@
 //! Reads binary STL files and measures the 3D models inside them.
-
+mod wasm;
 use std::fmt;
 
 // ---------- Shapes ----------
