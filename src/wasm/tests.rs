@@ -37,3 +37,9 @@ fn lists_width_depth_height_in_order() {
     let expected: Option<Vec<f32>> = Some(vec![10.0, 20.0, 30.0]);
     assert_eq!(sample_model().dimensions(), expected);
 }
+
+#[test]
+fn flattens_corner_positions() {
+    let expected: Vec<f32> = vec![10.0, 0.0, 0.0, 0.0, 20.0, 0.0, 0.0, 0.0, 30.0]; // TODO 3
+    assert_eq!(sample_model().corner_positions(), expected);
+}

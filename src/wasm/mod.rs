@@ -26,6 +26,17 @@ impl Model {
         let size = self.mesh.dimensions()?;
         Some(vec![size.width, size.depth, size.height])
     }
+
+    /// Every corner of every triangle, as x, y, z, x, y, z, ...
+    pub fn corner_positions(&self) -> Vec<f32> {
+        let mut positions = Vec::with_capacity(self.mesh.triangles.len() * (3 * 3));
+        for triangle in &self.mesh.triangles {
+            for corner in &triangle.corners {
+                positions.extend([corner.x, corner.y, corner.z]);
+            }
+        }
+        positions
+    }
 }
 
 #[cfg(test)]

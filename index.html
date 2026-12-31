@@ -4,9 +4,60 @@
 <input type="file" id="file" accept=".stl" />
 <pre id="out">Choose an STL file</pre>
 
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+</script>
+
 <script type="module">
   import init, { Model } from "./pkg/stl_viewer.js";
+  import * as THREE from "three";
+  import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
   await init();
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(800, 600);
+  document.body.append(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xeeeeee);
+
+  const camera = new THREE.PerspectiveCamera(50, 800 / 600, 0.1, 5000);
+  camera.up.set(0, 0, 1); // in 3D printing, z points up
+  camera.add(new THREE.DirectionalLight(0xffffff, 3)); // the light follows the camera
+  scene.add(camera, new THREE.AmbientLight(0xffffff, 0.5));
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  const material = new THREE.MeshStandardMaterial({ color: 0x4488cc });
+  let shownMesh;
+
+  function showModel(positions) {
+    if (shownMesh) {
+      scene.remove(shownMesh);
+      shownMesh.geometry.dispose(); // frees graphics card memory
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geometry.computeVertexNormals(); // which way each face points, for shading
+    geometry.center();
+    geometry.computeBoundingSphere();
+
+    shownMesh = new THREE.Mesh(geometry, material);
+    scene.add(shownMesh);
+
+    const distance = geometry.boundingSphere.radius * 1.5;
+    camera.position.set(distance, -distance, distance);
+  }
+
+  renderer.setAnimationLoop(() => {
+    controls.update();
+    renderer.render(scene, camera);
+  });
 
   const out = document.querySelector("#out");
   document.querySelector("#file").addEventListener("change", async (event) => {
@@ -22,6 +73,8 @@
           ? `${[...size].map((n) => n.toFixed(2)).join(" × ")} mm`
           : "empty model",
       ].join("\n");
+
+      showModel(model.corner_positions());
       model.free(); // JavaScript owns the Model, so it hands the memory back
     } catch (error) {
       out.textContent = `Error: ${error.message}`;

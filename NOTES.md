@@ -6,7 +6,7 @@ _Last updated: 2026-12-31_
 
 Learn Rust and WebAssembly by building an in-browser STL viewer that reports a
 model's dimensions and volume. Rust parses the file and does the math; Three.js
-will draw the model.
+draws the model.
 
 ## How we're working
 
@@ -27,10 +27,11 @@ will draw the model.
 | 3 | Enums and errors | `StlError`, `read_triangle_count` |
 | 4 | The `?` operator | `Mesh::parse`, `examples/inspect.rs` |
 | 5 | `Option` and `mut` | `dimensions` |
-| 6 | Rust in the browser | `Model` in `src/wasm.rs`, `index.html` |
+| 6 | Rust in the browser | `Model` in `src/wasm/mod.rs`, `index.html` |
+| 7 | Drawing the model | `corner_positions`, the Three.js viewer in `index.html` |
 | - | Readability pass | Clearer names (`Vec3` became `Point`), sections, comments |
 
-All 12 tests pass. Only binary STL files are supported, not ASCII ones.
+All 13 tests pass. Only binary STL files are supported, not ASCII ones.
 
 Check that everything still works:
 
@@ -63,5 +64,6 @@ message. Run `wasm-pack build` again after changing any Rust code.
 
 ## Next
 
-- **Lesson 7:** draw the model with Three.js, passing the triangles from Rust to JavaScript.
-- **Ideas for later:** drag and drop, ASCII STL support, a filament weight estimate.
+- **Lesson 8:** estimate filament weight for PLA and PETG, using an `enum` with methods and `match`.
+- **Small fix:** clear the old model from the page when a bad file is chosen.
+- **Ideas for later:** drag and drop, ASCII STL support.
