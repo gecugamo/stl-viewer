@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>STL viewer</title>
+<input type="file" id="file" accept=".stl" />
+<pre id="out">Choose an STL file</pre>
+
+<script type="module">
+  import init, { Model } from "./pkg/stl_viewer.js";
+  await init();
+
+  const out = document.querySelector("#out");
+  document.querySelector("#file").addEventListener("change", async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+      const model = new Model(new Uint8Array(await file.arrayBuffer()));
+      const size = model.dimensions();
+      out.textContent = [
+        `${model.triangle_count()} triangles`,
+        `${model.volume_cm3().toFixed(2)} cm³`,
+        size
+          ? `${[...size].map((n) => n.toFixed(2)).join(" × ")} mm`
+          : "empty model",
+      ].join("\n");
+      model.free(); // JavaScript owns the Model, so it hands the memory back
+    } catch (error) {
+      out.textContent = `Error: ${error.message}`;
+    }
+  });
+</script>

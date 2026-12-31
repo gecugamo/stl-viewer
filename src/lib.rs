@@ -120,6 +120,9 @@ pub enum StlError {
     SizeMismatch { expected: u64, actual: u64 },
 }
 
+/// Lets `?` convert our error into a general-purpose one.
+impl std::error::Error for StlError {}
+
 /// The message people see, like `to_s` in Ruby.
 impl fmt::Display for StlError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
@@ -136,9 +139,6 @@ impl fmt::Display for StlError {
         }
     }
 }
-
-/// Lets `?` convert our error into a general-purpose one.
-impl std::error::Error for StlError {}
 
 // ---------- Reading the STL file format ----------
 //
